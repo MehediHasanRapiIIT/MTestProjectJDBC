@@ -1,0 +1,6 @@
+com\leads\microcube\testproject\config\DatabaseConfig.class
+com\leads\microcube\testproject\config\GlobalExceptionHandler.class
+com\leads\microcube\testproject\config\GlobalExceptionHandler$ErrorResponse.class
+com\leads\microcube\testproject\config\SwaggerConfig.class
+com\leads\microcube\testproject\ProviderApplication.class
+com\leads\microcube\testproject\config\CorsConfig.class

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ClientDetailsRepository.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">testproject-provider</a> &gt; <a href="../index.html" class="el_bundle">microcube.testproject-service</a> &gt; <a href="index.source.html" class="el_package">com.leads.microcube.testproject.repository</a> &gt; <span class="el_source">ClientDetailsRepository.java</span></div><h1>ClientDetailsRepository.java</h1><pre class="source lang-java linenums">package com.leads.microcube.testproject.repository;
+
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Repository;
+import org.springframework.jdbc.core.CallableStatementCallback;
+import com.leads.microcube.testproject.query.ClientDetailsQuery;
+
+import java.time.LocalDate;
+import java.sql.CallableStatement;
+import java.sql.Date;
+import java.sql.ResultSet;
+import oracle.jdbc.OracleTypes;
+import java.sql.Types;
+
+@Repository
+public class ClientDetailsRepository {
+  private final JdbcTemplate jdbcTemplate;
+
+<span class="nc" id="L19">  public ClientDetailsRepository(JdbcTemplate jdbcTemplate) {</span>
+<span class="nc" id="L20">    this.jdbcTemplate = jdbcTemplate;</span>
+<span class="nc" id="L21">  }</span>
+
+  public void saveClientDetails(
+      Long clientId,
+      String fatherName,
+      String motherName,
+      String gender,
+      LocalDate dateOfBirth,
+      String maritalStatus,
+      String spouseName,
+      String nid,
+      String recordUserId) {
+
+<span class="nc" id="L34">    jdbcTemplate.execute(connection -&gt; {</span>
+<span class="nc" id="L35">      CallableStatement cs = connection.prepareCall(</span>
+          &quot;{call pkg_mreg_client_details_mehedi.save_client_details(?, ?, ?, ?, ?, ?, ?, ?, ?)}&quot;);
+<span class="nc" id="L37">      cs.setLong(1, clientId);</span>
+<span class="nc" id="L38">      cs.setString(2, fatherName);</span>
+<span class="nc" id="L39">      cs.setString(3, motherName);</span>
+<span class="nc" id="L40">      cs.setString(4, gender);</span>
+<span class="nc bnc" id="L41" title="All 2 branches missed.">      cs.setDate(5, dateOfBirth != null ? Date.valueOf(dateOfBirth) : null);</span>
+<span class="nc" id="L42">      cs.setString(6, maritalStatus);</span>
+<span class="nc" id="L43">      cs.setString(7, spouseName);</span>
+<span class="nc" id="L44">      cs.setString(8, nid);</span>
+<span class="nc" id="L45">      cs.setString(9, recordUserId);</span>
+<span class="nc" id="L46">      return cs;</span>
+    }, (CallableStatementCallback&lt;Boolean&gt;) CallableStatement::execute);
+<span class="nc" id="L48">  }</span>
+
+  public ClientDetailsQuery getClientDetails(Long clientId) {
+<span class="nc" id="L51">    return jdbcTemplate.execute(connection -&gt; {</span>
+<span class="nc" id="L52">      CallableStatement cs = connection.prepareCall(</span>
+          &quot;{call pkg_mreg_client_details_mehedi.get_client_details(?, ?)}&quot;);
+<span class="nc" id="L54">      cs.setLong(1, clientId);</span>
+<span class="nc" id="L55">      cs.registerOutParameter(2, OracleTypes.CURSOR);</span>
+<span class="nc" id="L56">      return cs;</span>
+    }, (CallableStatementCallback&lt;ClientDetailsQuery&gt;) cs -&gt; {
+<span class="nc" id="L58">      cs.execute();</span>
+<span class="nc" id="L59">      try (ResultSet rs = (ResultSet) cs.getObject(2)) {</span>
+<span class="nc bnc" id="L60" title="All 2 branches missed.">        if (rs.next()) {</span>
+<span class="nc" id="L61">          return new ClientDetailsQuery(</span>
+<span class="nc" id="L62">              rs.getString(&quot;FATHER_NAME&quot;),</span>
+<span class="nc" id="L63">              rs.getString(&quot;MOTHER_NAME&quot;),</span>
+<span class="nc" id="L64">              rs.getString(&quot;GENDER&quot;),</span>
+<span class="nc bnc" id="L65" title="All 2 branches missed.">              rs.getDate(&quot;DATE_OF_BIRTH&quot;) != null ? rs.getDate(&quot;DATE_OF_BIRTH&quot;).toLocalDate() : null,</span>
+<span class="nc" id="L66">              rs.getString(&quot;MARITAL_STATUS&quot;),</span>
+<span class="nc" id="L67">              rs.getString(&quot;SPOUSE_NAME&quot;),</span>
+<span class="nc" id="L68">              rs.getString(&quot;NID&quot;));</span>
+        }
+<span class="nc bnc" id="L70" title="All 2 branches missed.">      }</span>
+<span class="nc" id="L71">      return null;</span>
+    });
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

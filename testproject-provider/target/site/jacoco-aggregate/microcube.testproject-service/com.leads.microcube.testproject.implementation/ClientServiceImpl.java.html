@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ClientServiceImpl.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">testproject-provider</a> &gt; <a href="../index.html" class="el_bundle">microcube.testproject-service</a> &gt; <a href="index.source.html" class="el_package">com.leads.microcube.testproject.implementation</a> &gt; <span class="el_source">ClientServiceImpl.java</span></div><h1>ClientServiceImpl.java</h1><pre class="source lang-java linenums">package com.leads.microcube.testproject.implementation;
+
+import com.leads.microcube.testproject.command.*;
+import com.leads.microcube.testproject.contract.ClientService;
+import com.leads.microcube.testproject.query.GetClientResponse;
+import com.leads.microcube.testproject.repository.AccountDetailsRepository;
+import com.leads.microcube.testproject.repository.AddressDetailsRepository;
+import com.leads.microcube.testproject.repository.ClientDetailsRepository;
+import com.leads.microcube.testproject.repository.ClientRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+public class ClientServiceImpl implements ClientService {
+
+  private final ClientRepository clientRepository;
+  private final ClientDetailsRepository clientDetailsRepository;
+  private final AddressDetailsRepository addressDetailsRepository;
+  private final AccountDetailsRepository accountDetailsRepository;
+
+  public ClientServiceImpl(
+      ClientRepository clientRepository,
+      ClientDetailsRepository clientDetailsRepository,
+      AddressDetailsRepository addressDetailsRepository,
+<span class="nc" id="L27">      AccountDetailsRepository accountDetailsRepository) {</span>
+<span class="nc" id="L28">    this.clientRepository = clientRepository;</span>
+<span class="nc" id="L29">    this.clientDetailsRepository = clientDetailsRepository;</span>
+<span class="nc" id="L30">    this.addressDetailsRepository = addressDetailsRepository;</span>
+<span class="nc" id="L31">    this.accountDetailsRepository = accountDetailsRepository;</span>
+<span class="nc" id="L32">  }</span>
+
+  @Override
+  @Transactional
+  public CreateClientResponse createClient(CreateClientRequest request) {
+    // Step 1: Create client master record
+<span class="nc" id="L38">    Long clientId = clientRepository.createClient(</span>
+<span class="nc" id="L39">        request.getClientName(),</span>
+        &quot;SYSTEM&quot; // In production, get from security context
+    );
+
+    // Step 2: Save client details if provided
+<span class="nc bnc" id="L44" title="All 2 branches missed.">    if (request.getClientDetails() != null) {</span>
+<span class="nc" id="L45">      ClientDetailsCommand details = request.getClientDetails();</span>
+<span class="nc" id="L46">      clientDetailsRepository.saveClientDetails(</span>
+          clientId,
+<span class="nc" id="L48">          details.getFatherName(),</span>
+<span class="nc" id="L49">          details.getMotherName(),</span>
+<span class="nc" id="L50">          details.getGender(),</span>
+<span class="nc" id="L51">          details.getDateOfBirth(),</span>
+<span class="nc" id="L52">          details.getMaritalStatus(),</span>
+<span class="nc" id="L53">          details.getSpouseName(),</span>
+<span class="nc" id="L54">          details.getNid(),</span>
+          &quot;SYSTEM&quot;);
+    }
+
+    // Step 3: Save addresses if provided
+<span class="nc bnc" id="L59" title="All 4 branches missed.">    if (request.getAddresses() != null &amp;&amp; !request.getAddresses().isEmpty()) {</span>
+<span class="nc bnc" id="L60" title="All 2 branches missed.">      for (AddressCommand address : request.getAddresses()) {</span>
+<span class="nc" id="L61">        addressDetailsRepository.saveAddress(</span>
+            clientId,
+<span class="nc" id="L63">            address.getAddress(),</span>
+<span class="nc" id="L64">            address.getAddressTypeId(),</span>
+<span class="nc" id="L65">            address.getCountryId(),</span>
+<span class="nc" id="L66">            address.getDivisionId(),</span>
+<span class="nc" id="L67">            address.getDistrictId(),</span>
+<span class="nc" id="L68">            address.getThanaId(),</span>
+<span class="nc" id="L69">            address.getCity(),</span>
+<span class="nc" id="L70">            address.getZipCode(),</span>
+<span class="nc" id="L71">            address.getMobileNo(),</span>
+<span class="nc" id="L72">            address.getEmail(),</span>
+            &quot;SYSTEM&quot;);
+<span class="nc" id="L74">      }</span>
+    }
+
+    // Step 4: Create accounts if provided
+<span class="nc bnc" id="L78" title="All 4 branches missed.">    if (request.getAccounts() != null &amp;&amp; !request.getAccounts().isEmpty()) {</span>
+<span class="nc bnc" id="L79" title="All 2 branches missed.">      for (AccountCommand account : request.getAccounts()) {</span>
+<span class="nc" id="L80">        accountDetailsRepository.createAccount(</span>
+<span class="nc" id="L81">            account.getOfficeId(),</span>
+            clientId,
+<span class="nc" id="L83">            account.getAccountTitle(),</span>
+<span class="nc" id="L84">            account.getAccountOpenDate(),</span>
+<span class="nc" id="L85">            account.getEffectiveDate(),</span>
+<span class="nc" id="L86">            account.getExpiryDate(),</span>
+<span class="nc" id="L87">            account.getLimitAmount(),</span>
+<span class="nc bnc" id="L88" title="All 2 branches missed.">            account.getEntityId() != null ? account.getEntityId() : &quot;C&quot;,</span>
+            &quot;SYSTEM&quot;);
+<span class="nc" id="L90">      }</span>
+    }
+
+<span class="nc" id="L93">    return new CreateClientResponse(</span>
+        clientId,
+        &quot;Client created successfully with ID: &quot; + clientId,
+        &quot;SUCCESS&quot;);
+  }
+
+  @Override
+  public GetClientResponse getClientById(Long clientId) {
+<span class="nc" id="L101">    GetClientResponse response = new GetClientResponse();</span>
+<span class="nc" id="L102">    String clientName = clientRepository.getClientById(clientId);</span>
+<span class="nc" id="L103">    response.setClientId(clientId);</span>
+<span class="nc" id="L104">    response.setClientName(clientName);</span>
+
+    // Fetch details
+<span class="nc" id="L107">    response.setClientDetails(clientDetailsRepository.getClientDetails(clientId));</span>
+
+    // Fetch addresses
+<span class="nc" id="L110">    response.setAddresses(addressDetailsRepository.getAddressesByClientId(clientId));</span>
+
+    // Fetch accounts
+<span class="nc" id="L113">    response.setAccounts(accountDetailsRepository.getAccountsByClientId(clientId));</span>
+
+<span class="nc" id="L115">    return response;</span>
+  }
+
+  @Override
+  public List&lt;GetClientResponse&gt; getAllClients() {
+<span class="nc" id="L120">    return clientRepository.listClients();</span>
+  }
+
+  @Override
+  public CreateClientResponse updateClient(Long clientId, CreateClientRequest request) {
+<span class="nc" id="L125">    clientRepository.updateClient(</span>
+        clientId,
+<span class="nc" id="L127">        request.getClientName(),</span>
+        &quot;SYSTEM&quot;);
+
+    // Update details, addresses, accounts as needed
+<span class="nc bnc" id="L131" title="All 2 branches missed.">    if (request.getClientDetails() != null) {</span>
+<span class="nc" id="L132">      ClientDetailsCommand details = request.getClientDetails();</span>
+<span class="nc" id="L133">      clientDetailsRepository.saveClientDetails(</span>
+          clientId,
+<span class="nc" id="L135">          details.getFatherName(),</span>
+<span class="nc" id="L136">          details.getMotherName(),</span>
+<span class="nc" id="L137">          details.getGender(),</span>
+<span class="nc" id="L138">          details.getDateOfBirth(),</span>
+<span class="nc" id="L139">          details.getMaritalStatus(),</span>
+<span class="nc" id="L140">          details.getSpouseName(),</span>
+<span class="nc" id="L141">          details.getNid(),</span>
+          &quot;SYSTEM&quot;);
+    }
+
+<span class="nc" id="L145">    return new CreateClientResponse(</span>
+        clientId,
+        &quot;Client updated successfully&quot;,
+        &quot;SUCCESS&quot;);
+  }
+
+  @Override
+  @Transactional
+  public void deleteClient(Long clientId) {
+    // Delete client (cascade will handle related records)
+<span class="nc" id="L155">    clientRepository.deleteClient(clientId);</span>
+<span class="nc" id="L156">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

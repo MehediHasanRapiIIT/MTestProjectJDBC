@@ -1,0 +1,1 @@
+packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html"},{"l":"com.leads.microcube.testproject.command"},{"l":"com.leads.microcube.testproject.contract"},{"l":"com.leads.microcube.testproject.query"}];updateSearchResults();

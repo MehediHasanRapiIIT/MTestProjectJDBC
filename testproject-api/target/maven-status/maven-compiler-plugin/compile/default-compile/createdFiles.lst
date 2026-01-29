@@ -1,0 +1,16 @@
+com\leads\microcube\testproject\contract\ClientService.class
+com\leads\microcube\testproject\query\DistrictDTO.class
+com\leads\microcube\testproject\query\AddressTypeDTO.class
+com\leads\microcube\testproject\command\CreateClientRequest.class
+com\leads\microcube\testproject\command\AccountCommand.class
+com\leads\microcube\testproject\command\AddressCommand.class
+com\leads\microcube\testproject\query\DivisionDTO.class
+com\leads\microcube\testproject\command\CreateClientResponse.class
+com\leads\microcube\testproject\query\ClientDetailsQuery.class
+com\leads\microcube\testproject\query\AccountQuery.class
+com\leads\microcube\testproject\contract\LookupService.class
+com\leads\microcube\testproject\query\CountryDTO.class
+com\leads\microcube\testproject\query\AddressQuery.class
+com\leads\microcube\testproject\query\GetClientResponse.class
+com\leads\microcube\testproject\query\ThanaDTO.class
+com\leads\microcube\testproject\command\ClientDetailsCommand.class

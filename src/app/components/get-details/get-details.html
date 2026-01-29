@@ -1,0 +1,97 @@
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0"><i class="fas fa-map-marker-alt"></i> Location Selector</h5>
+        </div>
+        <div class="card-body">
+          
+          
+          <div class="mb-3">
+            <label for="country" class="form-label">
+              <i class="fas fa-globe"></i> Country
+            </label>
+            <select 
+              class="form-select" 
+              [(ngModel)]="selectedCountryId" 
+              (ngModelChange)="onCountryChange()"
+              id="country" 
+              name="country">
+              <option [ngValue]="null">Select Country</option>
+              @for (item of countriesList(); track $index) {
+                <option [ngValue]="item.id">{{ item.name }}</option>
+              }
+            </select>
+          </div>
+
+          
+          <div class="mb-3">
+            <label for="division" class="form-label">
+              <i class="fas fa-city"></i> Division
+            </label>
+            <select 
+              class="form-select" 
+              [(ngModel)]="selectedDivisionId"
+              (ngModelChange)="onDivisionChange()"
+              id="division" 
+              name="division"
+              [disabled]="!selectedCountryId || divisionsList().length === 0">
+              <option [ngValue]="null">Select Division</option>
+              @for (item of divisionsList(); track $index) {
+                <option [ngValue]="item.id">{{ item.name }}</option>
+              }
+            </select>
+          </div>
+
+          
+          <div class="mb-3">
+            <label for="district" class="form-label">
+              <i class="fas fa-building"></i> District
+            </label>
+            <select 
+              class="form-select" 
+              [(ngModel)]="selectedDistrictId"
+              (ngModelChange)="onDistrictChange()"
+              id="district" 
+              name="district"
+              [disabled]="!selectedDivisionId || districtsList().length === 0">
+              <option [ngValue]="null">Select District</option>
+              @for (item of districtsList(); track $index) {
+                <option [ngValue]="item.id">{{ item.name }}</option>
+              }
+            </select>
+          </div>
+
+          
+          <div class="mb-3">
+            <label for="thana" class="form-label">
+              <i class="fas fa-home"></i> Thana
+            </label>
+            <select 
+              class="form-select" 
+              [(ngModel)]="selectedThanaId"
+              id="thana" 
+              name="thana"
+              [disabled]="!selectedDistrictId || thanasList().length === 0">
+              <option [ngValue]="null">Select Thana</option>
+              @for (item of thanasList(); track $index) {
+                <option [ngValue]="item.id">{{ item.name }}</option>
+              }
+            </select>
+          </div>
+
+          
+          <div class="mt-4 p-3 bg-light rounded">
+            <h6>Selected Values:</h6>
+            <p class="mb-1"><strong>Country ID:</strong> {{ selectedCountryId || 'Not selected' }}</p>
+            <p class="mb-1"><strong>Division ID:</strong> {{ selectedDivisionId || 'Not selected' }}</p>
+            <p class="mb-1"><strong>District ID:</strong> {{ selectedDistrictId || 'Not selected' }}</p>
+            <p class="mb-0"><strong>Thana ID:</strong> {{ selectedThanaId || 'Not selected' }}</p>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

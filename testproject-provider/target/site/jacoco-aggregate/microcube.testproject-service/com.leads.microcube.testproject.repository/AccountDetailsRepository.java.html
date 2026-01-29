@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>AccountDetailsRepository.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">testproject-provider</a> &gt; <a href="../index.html" class="el_bundle">microcube.testproject-service</a> &gt; <a href="index.source.html" class="el_package">com.leads.microcube.testproject.repository</a> &gt; <span class="el_source">AccountDetailsRepository.java</span></div><h1>AccountDetailsRepository.java</h1><pre class="source lang-java linenums">package com.leads.microcube.testproject.repository;
+
+import com.leads.microcube.testproject.query.AccountQuery;
+import oracle.jdbc.OracleTypes;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.CallableStatementCallback;
+import org.springframework.stereotype.Repository;
+
+import java.math.BigDecimal;
+import java.sql.CallableStatement;
+import java.sql.Date;
+import java.sql.ResultSet;
+import java.sql.Types;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
+@Repository
+public class AccountDetailsRepository {
+
+  private final JdbcTemplate jdbcTemplate;
+
+<span class="nc" id="L23">  public AccountDetailsRepository(JdbcTemplate jdbcTemplate) {</span>
+<span class="nc" id="L24">    this.jdbcTemplate = jdbcTemplate;</span>
+<span class="nc" id="L25">  }</span>
+
+  public Long createAccount(
+      Integer officeId,
+      Long clientId,
+      String accountTitle,
+      LocalDate accountOpenDate,
+      LocalDate effectiveDate,
+      LocalDate expiryDate,
+      BigDecimal limitAmount,
+      String entityId,
+      String recordUserId) {
+
+<span class="nc" id="L38">    return jdbcTemplate.execute(connection -&gt; {</span>
+<span class="nc" id="L39">      CallableStatement cs = connection.prepareCall(</span>
+          &quot;{call pkg_mreg_ac_mehedi.create_account(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)}&quot;);
+<span class="nc" id="L41">      cs.setInt(1, officeId);</span>
+<span class="nc" id="L42">      cs.setLong(2, clientId);</span>
+<span class="nc" id="L43">      cs.setString(3, accountTitle);</span>
+<span class="nc bnc" id="L44" title="All 2 branches missed.">      cs.setDate(4, accountOpenDate != null ? Date.valueOf(accountOpenDate) : null);</span>
+<span class="nc bnc" id="L45" title="All 2 branches missed.">      cs.setDate(5, effectiveDate != null ? Date.valueOf(effectiveDate) : null);</span>
+<span class="nc bnc" id="L46" title="All 2 branches missed.">      cs.setDate(6, expiryDate != null ? Date.valueOf(expiryDate) : null);</span>
+<span class="nc" id="L47">      cs.setBigDecimal(7, limitAmount);</span>
+<span class="nc" id="L48">      cs.setString(8, entityId);</span>
+<span class="nc" id="L49">      cs.setString(9, recordUserId);</span>
+<span class="nc" id="L50">      cs.registerOutParameter(10, Types.NUMERIC);</span>
+<span class="nc" id="L51">      return cs;</span>
+    }, (CallableStatementCallback&lt;Long&gt;) cs -&gt; {
+<span class="nc" id="L53">      cs.execute();</span>
+<span class="nc" id="L54">      return cs.getLong(10);</span>
+    });
+  }
+
+  public void updateAccount(
+      Integer officeId,
+      Long accountSerial,
+      Long clientId,
+      String accountTitle,
+      LocalDate accountOpenDate,
+      LocalDate effectiveDate,
+      LocalDate expiryDate,
+      BigDecimal limitAmount,
+      String entityId,
+      String recordUserId) {
+
+<span class="nc" id="L70">    jdbcTemplate.execute(connection -&gt; {</span>
+<span class="nc" id="L71">      CallableStatement cs = connection.prepareCall(</span>
+          &quot;{call pkg_mreg_ac_mehedi.update_account(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)}&quot;);
+<span class="nc" id="L73">      cs.setInt(1, officeId);</span>
+<span class="nc" id="L74">      cs.setLong(2, accountSerial);</span>
+<span class="nc" id="L75">      cs.setLong(3, clientId);</span>
+<span class="nc" id="L76">      cs.setString(4, accountTitle);</span>
+<span class="nc bnc" id="L77" title="All 2 branches missed.">      cs.setDate(5, accountOpenDate != null ? Date.valueOf(accountOpenDate) : null);</span>
+<span class="nc bnc" id="L78" title="All 2 branches missed.">      cs.setDate(6, effectiveDate != null ? Date.valueOf(effectiveDate) : null);</span>
+<span class="nc bnc" id="L79" title="All 2 branches missed.">      cs.setDate(7, expiryDate != null ? Date.valueOf(expiryDate) : null);</span>
+<span class="nc" id="L80">      cs.setBigDecimal(8, limitAmount);</span>
+<span class="nc" id="L81">      cs.setString(9, entityId);</span>
+<span class="nc" id="L82">      cs.setString(10, recordUserId);</span>
+<span class="nc" id="L83">      return cs;</span>
+    }, (CallableStatementCallback&lt;Boolean&gt;) CallableStatement::execute);
+<span class="nc" id="L85">  }</span>
+
+  public void deleteAccount(Integer officeId, Long accountSerial) {
+<span class="nc" id="L88">    jdbcTemplate.execute(connection -&gt; {</span>
+<span class="nc" id="L89">      CallableStatement cs = connection.prepareCall(</span>
+          &quot;{call pkg_mreg_ac_mehedi.delete_account(?, ?)}&quot;);
+<span class="nc" id="L91">      cs.setInt(1, officeId);</span>
+<span class="nc" id="L92">      cs.setLong(2, accountSerial);</span>
+<span class="nc" id="L93">      return cs;</span>
+    }, (CallableStatementCallback&lt;Boolean&gt;) CallableStatement::execute);
+<span class="nc" id="L95">  }</span>
+
+  public List&lt;AccountQuery&gt; getAccountsByClientId(Long clientId) {
+<span class="nc" id="L98">    return jdbcTemplate.execute(connection -&gt; {</span>
+<span class="nc" id="L99">      CallableStatement cs = connection.prepareCall(</span>
+          &quot;{call pkg_mreg_ac_mehedi.get_accounts(?, ?)}&quot;);
+<span class="nc" id="L101">      cs.setLong(1, clientId);</span>
+<span class="nc" id="L102">      cs.registerOutParameter(2, OracleTypes.CURSOR);</span>
+<span class="nc" id="L103">      return cs;</span>
+    }, (CallableStatementCallback&lt;List&lt;AccountQuery&gt;&gt;) cs -&gt; {
+<span class="nc" id="L105">      cs.execute();</span>
+<span class="nc" id="L106">      List&lt;AccountQuery&gt; accounts = new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L107">      try (ResultSet rs = (ResultSet) cs.getObject(2)) {</span>
+<span class="nc bnc" id="L108" title="All 2 branches missed.">        while (rs.next()) {</span>
+<span class="nc" id="L109">          AccountQuery account = new AccountQuery();</span>
+<span class="nc" id="L110">          account.setOfficeId(rs.getInt(&quot;OFFICE_ID&quot;));</span>
+<span class="nc" id="L111">          account.setAccountSerial(rs.getLong(&quot;ACCOUNT_SERIAL&quot;));</span>
+<span class="nc" id="L112">          account.setAccountNumber(rs.getString(&quot;ACCOUNT_NUMBER&quot;));</span>
+<span class="nc" id="L113">          account.setAccountTitle(rs.getString(&quot;ACCOUNT_TITLE&quot;));</span>
+<span class="nc" id="L114">          account.setAccountOpenDate(</span>
+<span class="nc bnc" id="L115" title="All 2 branches missed.">              rs.getDate(&quot;ACCOUNT_OPEN_DATE&quot;) != null ? rs.getDate(&quot;ACCOUNT_OPEN_DATE&quot;).toLocalDate() : null);</span>
+<span class="nc" id="L116">          account.setEffectiveDate(</span>
+<span class="nc bnc" id="L117" title="All 2 branches missed.">              rs.getDate(&quot;EFFECTIVE_DATE&quot;) != null ? rs.getDate(&quot;EFFECTIVE_DATE&quot;).toLocalDate() : null);</span>
+<span class="nc bnc" id="L118" title="All 2 branches missed.">          account.setExpiryDate(rs.getDate(&quot;EXPIRY_DATE&quot;) != null ? rs.getDate(&quot;EXPIRY_DATE&quot;).toLocalDate() : null);</span>
+<span class="nc" id="L119">          account.setLimitAmount(rs.getBigDecimal(&quot;LIMIT_AMOUNT&quot;));</span>
+<span class="nc" id="L120">          account.setEntityId(rs.getString(&quot;ENTITY_ID&quot;));</span>
+<span class="nc" id="L121">          accounts.add(account);</span>
+<span class="nc" id="L122">        }</span>
+      }
+<span class="nc" id="L124">      return accounts;</span>
+    });
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ClientRepository.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">testproject-provider</a> &gt; <a href="../index.html" class="el_bundle">microcube.testproject-service</a> &gt; <a href="index.source.html" class="el_package">com.leads.microcube.testproject.repository</a> &gt; <span class="el_source">ClientRepository.java</span></div><h1>ClientRepository.java</h1><pre class="source lang-java linenums">package com.leads.microcube.testproject.repository;
+
+import com.leads.microcube.testproject.query.GetClientResponse;
+import oracle.jdbc.OracleTypes;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.CallableStatementCallback;
+import org.springframework.stereotype.Repository;
+
+import java.sql.CallableStatement;
+import java.sql.ResultSet;
+import java.sql.Types;
+import java.util.ArrayList;
+import java.util.List;
+
+@Repository
+public class ClientRepository {
+
+  private final JdbcTemplate jdbcTemplate;
+
+<span class="nc" id="L20">  public ClientRepository(JdbcTemplate jdbcTemplate) {</span>
+<span class="nc" id="L21">    this.jdbcTemplate = jdbcTemplate;</span>
+<span class="nc" id="L22">  }</span>
+
+  public Long createClient(String clientName, String recordUserId) {
+<span class="nc" id="L25">    return jdbcTemplate.execute(connection -&gt; {</span>
+<span class="nc" id="L26">      CallableStatement cs = connection.prepareCall(</span>
+          &quot;{call pkg_mreg_client_mehedi.create_mreg_client_mehedi(?, ?, ?)}&quot;);
+<span class="nc" id="L28">      cs.setString(1, clientName);</span>
+<span class="nc" id="L29">      cs.setString(2, recordUserId);</span>
+<span class="nc" id="L30">      cs.registerOutParameter(3, Types.NUMERIC);</span>
+<span class="nc" id="L31">      return cs;</span>
+    }, (CallableStatementCallback&lt;Long&gt;) cs -&gt; {
+<span class="nc" id="L33">      cs.execute();</span>
+<span class="nc" id="L34">      return cs.getLong(3);</span>
+    });
+  }
+
+  public String getClientById(Long clientId) {
+<span class="nc" id="L39">    return jdbcTemplate.execute(connection -&gt; {</span>
+<span class="nc" id="L40">      CallableStatement cs = connection.prepareCall(</span>
+          &quot;{call pkg_mreg_client_mehedi.get_client(?, ?)}&quot;);
+<span class="nc" id="L42">      cs.setLong(1, clientId);</span>
+<span class="nc" id="L43">      cs.registerOutParameter(2, Types.VARCHAR);</span>
+<span class="nc" id="L44">      return cs;</span>
+    }, (CallableStatementCallback&lt;String&gt;) cs -&gt; {
+<span class="nc" id="L46">      cs.execute();</span>
+<span class="nc" id="L47">      return cs.getString(2);</span>
+    });
+  }
+
+  public void updateClient(Long clientId, String clientName, String recordUserId) {
+<span class="nc" id="L52">    jdbcTemplate.execute(connection -&gt; {</span>
+<span class="nc" id="L53">      CallableStatement cs = connection.prepareCall(</span>
+          &quot;{call pkg_mreg_client_mehedi.update_client(?, ?, ?)}&quot;);
+<span class="nc" id="L55">      cs.setLong(1, clientId);</span>
+<span class="nc" id="L56">      cs.setString(2, clientName);</span>
+<span class="nc" id="L57">      cs.setString(3, recordUserId);</span>
+<span class="nc" id="L58">      return cs;</span>
+    }, (CallableStatementCallback&lt;Boolean&gt;) CallableStatement::execute);
+<span class="nc" id="L60">  }</span>
+
+  public void deleteClient(Long clientId) {
+<span class="nc" id="L63">    jdbcTemplate.execute(connection -&gt; {</span>
+<span class="nc" id="L64">      CallableStatement cs = connection.prepareCall(</span>
+          &quot;{call pkg_mreg_client_mehedi.delete_client(?)}&quot;);
+<span class="nc" id="L66">      cs.setLong(1, clientId);</span>
+<span class="nc" id="L67">      return cs;</span>
+    }, (CallableStatementCallback&lt;Boolean&gt;) CallableStatement::execute);
+<span class="nc" id="L69">  }</span>
+
+  public List&lt;GetClientResponse&gt; listClients() {
+<span class="nc" id="L72">    return jdbcTemplate.execute(connection -&gt; {</span>
+<span class="nc" id="L73">      CallableStatement cs = connection.prepareCall(</span>
+          &quot;{call pkg_mreg_client_mehedi.get_all_clients(?)}&quot;);
+<span class="nc" id="L75">      cs.registerOutParameter(1, OracleTypes.CURSOR);</span>
+<span class="nc" id="L76">      return cs;</span>
+    }, (CallableStatementCallback&lt;List&lt;GetClientResponse&gt;&gt;) cs -&gt; {
+<span class="nc" id="L78">      cs.execute();</span>
+<span class="nc" id="L79">      List&lt;GetClientResponse&gt; clients = new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L80">      try (ResultSet rs = (ResultSet) cs.getObject(1)) {</span>
+<span class="nc bnc" id="L81" title="All 2 branches missed.">        while (rs.next()) {</span>
+<span class="nc" id="L82">          GetClientResponse client = new GetClientResponse();</span>
+<span class="nc" id="L83">          client.setClientId(rs.getLong(&quot;CLIENT_ID&quot;));</span>
+<span class="nc" id="L84">          client.setClientName(rs.getString(&quot;CLIENT_NAME&quot;));</span>
+<span class="nc" id="L85">          clients.add(client);</span>
+<span class="nc" id="L86">        }</span>
+      }
+<span class="nc" id="L88">      return clients;</span>
+    });
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

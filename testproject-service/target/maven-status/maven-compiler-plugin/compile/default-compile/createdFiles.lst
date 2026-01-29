@@ -1,0 +1,9 @@
+com\leads\microcube\testproject\controller\LookupController.class
+com\leads\microcube\testproject\repository\AccountDetailsRepository.class
+com\leads\microcube\testproject\repository\LookupRepository.class
+com\leads\microcube\testproject\controller\ClientController.class
+com\leads\microcube\testproject\repository\ClientRepository.class
+com\leads\microcube\testproject\implementation\ClientServiceImpl.class
+com\leads\microcube\testproject\repository\ClientDetailsRepository.class
+com\leads\microcube\testproject\repository\AddressDetailsRepository.class
+com\leads\microcube\testproject\implementation\LookupServiceImpl.class

@@ -1,0 +1,4 @@
+#Wed Jan 28 12:02:38 ALMT 2026
+configuration*?=9B3DF956F6119278E5A1AFD3A6B56B452F1F375
+module-resource*?\:checkstyle-suppressions.xml=C314272F325C1E5C11387AEEA95D4B3838B98777
+module-resource*?\:checkstyle-xpath-suppressions.xml=372D2A422C5DEA6CFC56249794B4A72FAF86F1CF

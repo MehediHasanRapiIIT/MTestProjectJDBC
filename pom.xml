@@ -1,0 +1,36 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.leads.microcube</groupId>
+        <artifactId>microcube.platform</artifactId>
+        <version>0.8.0</version>
+    </parent>
+
+    <groupId>com.leads.microcube.testproject</groupId>
+    <artifactId>microcube.testproject</artifactId>
+    <version>1.0.0</version>
+    <packaging>pom</packaging>
+    <name>testproject</name>
+
+    <modules>
+        <module>testproject-api</module>
+        <module>testproject-service</module>
+        <module>testproject-provider</module>
+    </modules>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>com.leads.microcube.testproject</groupId>
+                <artifactId>microcube.testproject-api</artifactId>
+                <version>1.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>com.leads.microcube.testproject</groupId>
+                <artifactId>microcube.testproject-service</artifactId>
+                <version>1.0.0</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+</project>

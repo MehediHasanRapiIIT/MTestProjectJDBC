@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>LookupRepository.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">testproject-provider</a> &gt; <a href="../index.html" class="el_bundle">microcube.testproject-service</a> &gt; <a href="index.source.html" class="el_package">com.leads.microcube.testproject.repository</a> &gt; <span class="el_source">LookupRepository.java</span></div><h1>LookupRepository.java</h1><pre class="source lang-java linenums">package com.leads.microcube.testproject.repository;
+
+import com.leads.microcube.testproject.query.*;
+import oracle.jdbc.OracleTypes;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.CallableStatementCallback;
+import org.springframework.stereotype.Repository;
+
+import java.sql.CallableStatement;
+import java.sql.ResultSet;
+import java.util.ArrayList;
+import java.util.List;
+
+@Repository
+public class LookupRepository {
+
+  private final JdbcTemplate jdbcTemplate;
+
+<span class="nc" id="L19">  public LookupRepository(JdbcTemplate jdbcTemplate) {</span>
+<span class="nc" id="L20">    this.jdbcTemplate = jdbcTemplate;</span>
+<span class="nc" id="L21">  }</span>
+
+  public List&lt;CountryDTO&gt; getAllCountries() {
+<span class="nc" id="L24">    return jdbcTemplate.execute(</span>
+        &quot;{call pkg_lookup_mehedi.get_countries(?)}&quot;,
+        (CallableStatementCallback&lt;List&lt;CountryDTO&gt;&gt;) cs -&gt; {
+<span class="nc" id="L27">          cs.registerOutParameter(1, OracleTypes.CURSOR);</span>
+<span class="nc" id="L28">          cs.execute();</span>
+<span class="nc" id="L29">          ResultSet rs = (ResultSet) cs.getObject(1);</span>
+<span class="nc" id="L30">          List&lt;CountryDTO&gt; countries = new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L31" title="All 2 branches missed.">          while (rs.next()) {</span>
+<span class="nc" id="L32">            countries.add(new CountryDTO(</span>
+<span class="nc" id="L33">                rs.getLong(&quot;COUNTRY_ID&quot;),</span>
+<span class="nc" id="L34">                rs.getString(&quot;COUNTRY_NAME&quot;)));</span>
+          }
+<span class="nc" id="L36">          return countries;</span>
+        });
+  }
+
+  public List&lt;DivisionDTO&gt; getDivisionsByCountry(Long countryId) {
+<span class="nc" id="L41">    return jdbcTemplate.execute(</span>
+        connection -&gt; {
+<span class="nc" id="L43">          CallableStatement cs = connection.prepareCall(</span>
+              &quot;{call pkg_lookup_mehedi.get_divisions(?, ?)}&quot;);
+<span class="nc" id="L45">          cs.setLong(1, countryId);</span>
+<span class="nc" id="L46">          cs.registerOutParameter(2, OracleTypes.CURSOR);</span>
+<span class="nc" id="L47">          return cs;</span>
+        },
+        (CallableStatementCallback&lt;List&lt;DivisionDTO&gt;&gt;) cs -&gt; {
+<span class="nc" id="L50">          cs.execute();</span>
+<span class="nc" id="L51">          ResultSet rs = (ResultSet) cs.getObject(2);</span>
+<span class="nc" id="L52">          List&lt;DivisionDTO&gt; divisions = new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L53" title="All 2 branches missed.">          while (rs.next()) {</span>
+<span class="nc" id="L54">            divisions.add(new DivisionDTO(</span>
+<span class="nc" id="L55">                rs.getLong(&quot;DIVISION_ID&quot;),</span>
+<span class="nc" id="L56">                rs.getString(&quot;DIVISION_NAME&quot;),</span>
+<span class="nc" id="L57">                rs.getLong(&quot;COUNTRY_ID&quot;)));</span>
+          }
+<span class="nc" id="L59">          return divisions;</span>
+        });
+  }
+
+  public List&lt;DistrictDTO&gt; getDistrictsByDivision(Long divisionId) {
+<span class="nc" id="L64">    return jdbcTemplate.execute(</span>
+        connection -&gt; {
+<span class="nc" id="L66">          CallableStatement cs = connection.prepareCall(</span>
+              &quot;{call pkg_lookup_mehedi.get_districts(?, ?)}&quot;);
+<span class="nc" id="L68">          cs.setLong(1, divisionId);</span>
+<span class="nc" id="L69">          cs.registerOutParameter(2, OracleTypes.CURSOR);</span>
+<span class="nc" id="L70">          return cs;</span>
+        },
+        (CallableStatementCallback&lt;List&lt;DistrictDTO&gt;&gt;) cs -&gt; {
+<span class="nc" id="L73">          cs.execute();</span>
+<span class="nc" id="L74">          ResultSet rs = (ResultSet) cs.getObject(2);</span>
+<span class="nc" id="L75">          List&lt;DistrictDTO&gt; districts = new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L76" title="All 2 branches missed.">          while (rs.next()) {</span>
+<span class="nc" id="L77">            districts.add(new DistrictDTO(</span>
+<span class="nc" id="L78">                rs.getLong(&quot;DISTRICT_ID&quot;),</span>
+<span class="nc" id="L79">                rs.getString(&quot;DISTRICT_NAME&quot;),</span>
+<span class="nc" id="L80">                rs.getLong(&quot;DIVISION_ID&quot;)));</span>
+          }
+<span class="nc" id="L82">          return districts;</span>
+        });
+  }
+
+  public List&lt;ThanaDTO&gt; getThanasByDistrict(Long districtId) {
+<span class="nc" id="L87">    return jdbcTemplate.execute(</span>
+        connection -&gt; {
+<span class="nc" id="L89">          CallableStatement cs = connection.prepareCall(</span>
+              &quot;{call pkg_lookup_mehedi.get_thanas(?, ?)}&quot;);
+<span class="nc" id="L91">          cs.setLong(1, districtId);</span>
+<span class="nc" id="L92">          cs.registerOutParameter(2, OracleTypes.CURSOR);</span>
+<span class="nc" id="L93">          return cs;</span>
+        },
+        (CallableStatementCallback&lt;List&lt;ThanaDTO&gt;&gt;) cs -&gt; {
+<span class="nc" id="L96">          cs.execute();</span>
+<span class="nc" id="L97">          ResultSet rs = (ResultSet) cs.getObject(2);</span>
+<span class="nc" id="L98">          List&lt;ThanaDTO&gt; thanas = new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L99" title="All 2 branches missed.">          while (rs.next()) {</span>
+<span class="nc" id="L100">            thanas.add(new ThanaDTO(</span>
+<span class="nc" id="L101">                rs.getLong(&quot;THANA_ID&quot;),</span>
+<span class="nc" id="L102">                rs.getString(&quot;THANA_NAME&quot;),</span>
+<span class="nc" id="L103">                rs.getLong(&quot;DISTRICT_ID&quot;)));</span>
+          }
+<span class="nc" id="L105">          return thanas;</span>
+        });
+  }
+
+  public List&lt;AddressTypeDTO&gt; getAllAddressTypes() {
+<span class="nc" id="L110">    return jdbcTemplate.execute(</span>
+        &quot;{call pkg_lookup_mehedi.get_address_types(?)}&quot;,
+        (CallableStatementCallback&lt;List&lt;AddressTypeDTO&gt;&gt;) cs -&gt; {
+<span class="nc" id="L113">          cs.registerOutParameter(1, OracleTypes.CURSOR);</span>
+<span class="nc" id="L114">          cs.execute();</span>
+<span class="nc" id="L115">          ResultSet rs = (ResultSet) cs.getObject(1);</span>
+<span class="nc" id="L116">          List&lt;AddressTypeDTO&gt; types = new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L117" title="All 2 branches missed.">          while (rs.next()) {</span>
+<span class="nc" id="L118">            types.add(new AddressTypeDTO(</span>
+<span class="nc" id="L119">                rs.getLong(&quot;ADDR_TYPE_ID&quot;),</span>
+<span class="nc" id="L120">                rs.getString(&quot;ADDR_TYPE_NM&quot;)));</span>
+          }
+<span class="nc" id="L122">          return types;</span>
+        });
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

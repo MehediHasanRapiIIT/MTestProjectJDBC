@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>LookupController.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">testproject-provider</a> &gt; <a href="../index.html" class="el_bundle">microcube.testproject-service</a> &gt; <a href="index.source.html" class="el_package">com.leads.microcube.testproject.controller</a> &gt; <span class="el_source">LookupController.java</span></div><h1>LookupController.java</h1><pre class="source lang-java linenums">package com.leads.microcube.testproject.controller;
+
+import com.leads.microcube.testproject.contract.LookupService;
+import com.leads.microcube.testproject.query.*;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping(&quot;/api/lookup&quot;)
+@CrossOrigin(origins = &quot;*&quot;) // Configure appropriately in production
+public class LookupController {
+
+  private final LookupService lookupService;
+
+<span class="nc" id="L17">  public LookupController(LookupService lookupService) {</span>
+<span class="nc" id="L18">    this.lookupService = lookupService;</span>
+<span class="nc" id="L19">  }</span>
+
+
+  @GetMapping(&quot;/countries&quot;)
+  public ResponseEntity&lt;List&lt;CountryDTO&gt;&gt; getCountries() {
+<span class="nc" id="L24">    return ResponseEntity.ok(lookupService.getAllCountries());</span>
+  }
+
+
+  @GetMapping(&quot;/divisions/{countryId}&quot;)
+  public ResponseEntity&lt;List&lt;DivisionDTO&gt;&gt; getDivisions(
+    @PathVariable Long countryId) {
+<span class="nc" id="L31">    return ResponseEntity.ok(lookupService.getDivisionsByCountry(countryId));</span>
+  }
+
+
+
+  @GetMapping(&quot;/districts/{divisionId}&quot;)
+  public ResponseEntity&lt;List&lt;DistrictDTO&gt;&gt; getDistricts(
+    @PathVariable Long divisionId) {
+<span class="nc" id="L39">    return ResponseEntity.ok(lookupService.getDistrictsByDivision(divisionId));</span>
+  }
+
+
+
+  @GetMapping(&quot;/thanas/{districtId}&quot;)
+  public ResponseEntity&lt;List&lt;ThanaDTO&gt;&gt; getThanas(
+    @PathVariable Long districtId) {
+<span class="nc" id="L47">    return ResponseEntity.ok(lookupService.getThanasByDistrict(districtId));</span>
+  }
+
+
+  @GetMapping(&quot;/address-types&quot;)
+  public ResponseEntity&lt;List&lt;AddressTypeDTO&gt;&gt; getAddressTypes() {
+<span class="nc" id="L53">    return ResponseEntity.ok(lookupService.getAllAddressTypes());</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
